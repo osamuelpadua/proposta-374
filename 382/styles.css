@@ -104,6 +104,16 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
 .timeline .eyebrow { display: block; font-size: 10px; letter-spacing: 1.2px; }
 .timeline > strong { display: block; color: var(--ink); font-size: 25px; letter-spacing: -.5px; line-height: 1.4; margin: 7px 0 8px; }
 .timeline p { font-size: 13px; line-height: 1.6; }
+.compare { margin-top: 38px; }
+.compare-table { border-collapse: collapse; width: 100%; margin-top: 18px; text-align: left; font-size: 15px; line-height: 1.5; }
+.compare-table thead th { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); background: var(--pale); }
+.compare-table th, .compare-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.compare-table tbody th { width: 24%; font-size: 15px; }
+.compare-table td { width: 38%; color: var(--muted); }
+.compare-table .ours { background: #f7f7f7; color: var(--ink); }
+.compare-table thead .ours { background: var(--accent); color: #ffffff; }
+.compare-table td small { display: block; margin-top: 2px; font-size: 12px; color: #8a8a8a; }
+.compare-note { margin-top: 10px; font-size: 12px; color: #8a8a8a; }
 .support { margin-top: 38px; }
 .section-badge { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--muted); padding: 7px 10px; background: var(--pale); border-radius: 4px; margin-left: auto; white-space: nowrap; }
 .allowances { display: flex; align-items: baseline; gap: 10px; padding: 0 0 15px; font-size: 15px; }
@@ -216,6 +226,10 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
   .allowances { display: block; font-size: 14px; padding-bottom: 15px; }
   .allowances strong { display: block; font-size: 16px; }
   .allowances span { display: block; margin-top: 2px; font-size: 13px; }
+  .compare-table { font-size: 13px; }
+  .compare-table th, .compare-table td { padding: 10px 8px; }
+  .compare-table tbody th { font-size: 13px; }
+  .compare-table thead th { font-size: 9px; letter-spacing: .4px; }
   .delivery-table, .delivery-table tbody { display: block; }
   .delivery-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .delivery-table tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -319,7 +333,13 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
   .timeline .eyebrow { font-size: 8px; }
   .timeline > strong { font-size: 20px; margin: 5px 0 6px; }
   .timeline p { font-size: 11px; line-height: 1.5; }
-  .support, .conditions { margin-top: 16px; }
+  .support, .conditions, .compare { margin-top: 16px; }
+  .compare-table { font-size: 12px; margin-top: 10px; }
+  .compare-table th, .compare-table td { padding: 7px 12px; }
+  .compare-table thead th { font-size: 9px; }
+  .compare-table tbody th { font-size: 12.5px; }
+  .compare-table tr { break-inside: avoid; }
+  .compare-note { font-size: 10px; }
   .section-badge { font-size: 8px; padding: 5px 7px; }
   .allowances { padding-bottom: 11px; font-size: 13px; }
   .allowances strong { font-size: 14px; }
