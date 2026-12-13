@@ -256,10 +256,6 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
 
 .savings + .conditions { margin-top: 38px; }
 
-.cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 11px 16px; border-radius: 6px; background: #ffffff; color: var(--accent); font-size: 14px; font-weight: 700; transition: background-color .2s; }
-.cta svg { width: 17px; height: 17px; }
-.cta:hover { background: #e9e9e9; }
-.cta:focus-visible { outline-color: #ffffff; outline-offset: 3px; }
 
 @media screen and (max-width: 850px) {
   .resource-grid { grid-template-columns: 1fr 1fr; }
@@ -286,7 +282,6 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
   .exclusive-head .eyebrow { font-size: 9px; letter-spacing: .8px; }
   .exclusive-head h3 { font-size: 19px; }
   .check-list { grid-template-columns: 1fr; gap: 10px; }
-  .cta { width: 100%; justify-content: center; }
 }
 
 @media screen and (max-width: 360px) {
@@ -296,7 +291,6 @@ h3 { font-size: 17px; line-height: 1.4; margin-bottom: 6px; }
 
 @media print {
   .sheet { height: auto; min-height: 297mm; }
-  .cta { display: none; }
 }
 
 /* Comparativo financeiro simplificado */
