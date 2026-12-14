@@ -15,8 +15,8 @@
     { "source": "/reliquia-interiores/:path+", "destination": "/381/:path+" },
     { "source": "/drleonardomarques/", "destination": "/382/index.html" },
     { "source": "/drleonardomarques/:path+", "destination": "/382/:path+" },
-    { "source": "/dra-karla-cogo/", "destination": "/383/index.html" },
-    { "source": "/dra-karla-cogo/:path+", "destination": "/383/:path+" }
+    { "source": "/dra-karla-cogo/", "destination": "/indisponivel/index.html" },
+    { "source": "/dra-karla-cogo/:path+", "destination": "/indisponivel/index.html" }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
