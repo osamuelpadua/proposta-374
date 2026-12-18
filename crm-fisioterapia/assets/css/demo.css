@@ -1,0 +1,9 @@
+.demo-login-notice{color:var(--crm-tinta-2);text-align:center;font-size:13px;line-height:1.6;margin:18px 0}
+.acesso-logo{object-fit:contain;width:240px;max-width:90%;height:auto}
+.hd-marca img{width:44px;height:44px;object-fit:contain}
+html[data-tema="escuro"] .hd-marca img{filter:none;opacity:1}
+.hd-tag{font-size:10px;letter-spacing:.1em}
+.demo-caption{color:var(--crm-tinta-3);font-size:11px;padding:10px 18px;line-height:1.5}
+.wa-empty-mark{font-size:26px}
+@media(max-width:600px){.hd-marca,.hd-marca:has(img){grid-template-columns:32px minmax(0,1fr);column-gap:8px}.hd-marca img{width:32px;height:32px}.hd-textos{display:flex}.hd-clinica{font-size:12px}.hd-unidade{font-size:10px}.hd-tag{display:none}}
+html[data-tema="escuro"] .acesso-logo{filter:brightness(1.45);opacity:1}

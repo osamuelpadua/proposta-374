@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Clínica Movimento · CRM Demo</title>
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<script>
+(function () {
+  try {
+    var tema = localStorage.getItem('clinica-movimento-demo-tema') || 'sistema';
+    var escuro = tema === 'escuro' ||
+      (tema !== 'claro' && window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (escuro) document.documentElement.setAttribute('data-tema', 'escuro');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/crm.css?v=35">
+<link rel="stylesheet" href="assets/css/crm-whatsapp.css?v=16">
+<link rel="stylesheet" href="assets/css/demo.css?v=4">
+</head>
+
+<body class="crm-body">
+
+<div class="acesso" id="crmAcesso" hidden>
+  <div class="acesso-bg" aria-hidden="true"></div>
+  <div class="acesso-veu" aria-hidden="true"></div>
+  <div class="acesso-caixa">
+    <img class="acesso-logo" src="assets/img/logo.svg" alt="Clínica Movimento" width="300" height="128">
+    <p class="acesso-eyebrow">Ambiente de demonstração</p>
+    <form id="acForm" autocomplete="off">
+      <label class="acesso-campo">
+        <span>E-mail</span>
+        <input type="email" id="acEmail" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="marina@clinica-movimento.example" readonly>
+      </label>
+      <label class="acesso-campo">
+        <span>Senha</span>
+        <input type="password" id="acSenha" name="password" autocomplete="current-password" value="demonstracao" readonly>
+      </label>
+      <p class="demo-login-notice">Explore o CRM com dados fictícios.<br>Nenhuma credencial é necessária.</p>
+      <p class="acesso-erro" id="acErro" hidden>E-mail ou senha incorretos.</p>
+      <button type="submit" class="btn-cheio acesso-btn">Entrar na demonstração</button>
+    </form>
+  </div>
+</div>
+
+<div class="crm-app" id="crmApp" hidden>
+
+  <header class="crm-header">
+    <button type="button" class="hd-menu" id="btnMenu" aria-label="Abrir menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+
+    <div class="hd-marca">
+      <img src="assets/img/favicon.svg" alt="" width="44" height="44">
+      <div class="hd-textos">
+        <span class="hd-clinica" id="hdClinica">Clínica Movimento</span>
+        <span class="hd-unidade" id="hdUnidade">Unidade Centro</span>
+      </div>
+      <span class="hd-tag">DEMO</span>
+    </div>
+
+    <div class="hd-busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="hdBusca" placeholder="Buscar lead por nome ou WhatsApp" autocomplete="off" aria-label="Buscar lead">
+    </div>
+
+    <div class="hd-acoes">
+      <button type="button" class="hd-ico" id="btnAtualizar" title="Atualizar painel" aria-label="Atualizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg>
+      </button>
+      <button type="button" class="btn-cheio hd-novo" id="btnNovoLead">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/></svg>
+        <span>Novo lead</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="crm-shell">
+    <aside class="crm-side" id="crmSide"></aside>
+    <main class="crm-main" id="crmMain"></main>
+  </div>
+
+  <div class="menu-veu" id="menuVeu"></div>
+</div>
+
+<div class="drawer-ov" id="crmDrawerOv">
+  <aside class="drawer" id="crmDrawer" role="dialog" aria-modal="true" aria-label="Detalhes do lead"></aside>
+</div>
+
+<div class="modal-ov" id="crmModalOv">
+  <div class="modal" id="crmModal" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="crm-toast" id="crmToast" role="status" aria-live="polite"></div>
+
+
+<script src="assets/js/crm-data.js?v=20" defer></script>
+<script src="assets/js/crm-demo-data.js" defer></script>
+<script src="assets/js/crm-demo-api.js" defer></script>
+<script src="assets/js/crm-store.js?v=21" defer></script>
+<script src="assets/js/crm-demo-bindings.js" defer></script>
+<script src="assets/js/crm-ui.js?v=21" defer></script>
+<script src="assets/js/crm-logic.js?v=19" defer></script>
+<script src="assets/js/crm-views.js?v=20" defer></script>
+<script src="assets/js/crm-painel.js?v=20" defer></script>
+<script src="assets/js/crm-detalhe.js?v=20" defer></script>
+<script src="assets/js/crm-agenda.js?v=20" defer></script>
+<script src="assets/js/crm-config.js?v=26" defer></script>
+<script src="assets/js/crm-imagem.js?v=1" defer></script>
+<script src="assets/js/crm-conversas.js?v=15" defer></script>
+<script src="assets/js/crm-notificacoes.js?v=3" defer></script>
+<script src="assets/js/crm-whatsapp-config.js?v=21" defer></script>
+<script src="assets/js/crm.js?v=28" defer></script>
+</body>
+</html>

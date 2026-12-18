@@ -8,6 +8,9 @@
 !/382
 !/indisponivel
 
+# CRM de demonstração (fisioterapia), só dados fictícios. Fonte: @apps/crm-demo-fisio
+!/crm-fisioterapia
+
 # Arquivos locais que nunca devem subir
 .vercel
 .env*
