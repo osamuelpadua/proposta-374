@@ -20,7 +20,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/css/crm.css?v=36">
+<link rel="stylesheet" href="assets/css/crm.css?v=37">
 <link rel="stylesheet" href="assets/css/crm-whatsapp.css?v=16">
 <link rel="stylesheet" href="assets/css/demo.css?v=4">
 </head>
@@ -73,6 +73,11 @@
     </div>
 
     <div class="hd-acoes">
+      <button type="button" class="hd-ico hd-avisos" id="btnAvisos" aria-label="Avisos" aria-haspopup="dialog" aria-expanded="false" aria-controls="avPainel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15L6 16zM10 20.5a2 2 0 004 0"/></svg>
+        <em class="hd-avisos-num" hidden></em>
+      </button>
       <button type="button" class="hd-ico" id="btnAtualizar" title="Atualizar painel" aria-label="Atualizar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg>
@@ -118,8 +123,9 @@
 <script src="assets/js/crm-config.js?v=26" defer></script>
 <script src="assets/js/crm-imagem.js?v=1" defer></script>
 <script src="assets/js/crm-conversas.js?v=16" defer></script>
-<script src="assets/js/crm-notificacoes.js?v=3" defer></script>
+<script src="assets/js/crm-notificacoes.js?v=4" defer></script>
 <script src="assets/js/crm-whatsapp-config.js?v=21" defer></script>
-<script src="assets/js/crm.js?v=29" defer></script>
+<script src="assets/js/crm-avisos.js?v=1" defer></script>
+<script src="assets/js/crm.js?v=30" defer></script>
 </body>
 </html>

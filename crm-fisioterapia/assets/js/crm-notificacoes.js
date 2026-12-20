@@ -16,6 +16,7 @@
     badge.hidden = !unreadConversations;
     badge.setAttribute('aria-label', label);
     badge.title = label;
+    document.dispatchEvent(new CustomEvent('crm:nao-lidas', { detail: unreadConversations }));
   }
 
   async function refreshCount() {

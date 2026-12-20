@@ -209,6 +209,7 @@
 
   function sair() {
     if (global.crmNotificacoes) global.crmNotificacoes.stop();
+    if (global.crmAvisos) global.crmAvisos.parar();
     if (global.crmConversas) global.crmConversas.unmount({ logout: true });
     S.encerrar();
     SB.sair().then(function () { global.location.reload(); });
@@ -240,6 +241,7 @@
       : (NAV.some(function (n) { return n.id === inicial; }) ? inicial : 'painel');
 
     render();
+    if (global.crmAvisos) global.crmAvisos.iniciar({ perfil: app.perfil, irPara: irPara });
     if (rota==='conversas' && global.location.hash.indexOf('?lead=')!==-1) {
       var params=new URLSearchParams(global.location.hash.split('?')[1]);
       global.crmConversas.startLead(params.get('lead'),params.get('texto')||'').catch(function(e){UI.toast(e.message,'erro');});
