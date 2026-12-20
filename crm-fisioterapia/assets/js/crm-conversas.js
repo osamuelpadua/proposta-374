@@ -413,13 +413,18 @@
     state.urls = {};
     closeDialog();
   }
-  async function loadList(more) {
+  /* `quiet`: checagem automática. Busca igual, mas sem aviso de carregando nem
+     botão apagado; a tela só muda se os dados mudarem. Um carregamento pedido
+     pela pessoa que ainda esteja em curso mantém o aviso. */
+  async function loadList(more, quiet) {
     if (!state.connection) return;
-    if (more && state.listBusy) return;
+    if (more && state.listBusy && !state.listQuiet) return;
+    quiet = !!quiet && !(state.listBusy && !state.listQuiet);
     var conn = state.connection.id, token = ++listSequence, filters = Object.assign({}, state.filters);
     var pages = more ? state.listPages + 1 : state.listPages, cursor = null, list = [], rows = [], loaded = 0;
     state.listBusy = true;
-    state.listError = '';
+    state.listQuiet = quiet;
+    if (!quiet) state.listError = '';
     listFeedback();
     try {
       for (var page = 0; page < pages; page++) {
@@ -434,6 +439,7 @@
       state.list = list;
       state.listPages = loaded;
       state.listMore = rows.length === 40;
+      state.listError = '';
       renderList();
     } catch (e) {
       if (token !== listSequence || !state.root) return;
@@ -445,10 +451,10 @@
     }
   }
   function listFeedback() {
-    var box = el('.wa-list-feedback'), more = el('[data-wa="more-list"]');
-    if (box) box.innerHTML = state.listError ? '<span class="wa-inline-error">' + esc(state.listError) + '</span>' + button('retry-list', 'Tentar novamente') : state.listBusy ? busy('Atualizando conversas…') : '';
-    if (el('.wa-list')) el('.wa-list').setAttribute('aria-busy', String(state.listBusy));
-    if (more) { more.hidden = !state.listMore; more.disabled = state.listBusy; }
+    var box = el('.wa-list-feedback'), more = el('[data-wa="more-list"]'), loading = state.listBusy && !state.listQuiet;
+    stableHTML(box, state.listError ? '<span class="wa-inline-error">' + esc(state.listError) + '</span>' + button('retry-list', 'Tentar novamente') : loading ? busy('Atualizando conversas…') : '');
+    if (el('.wa-list')) el('.wa-list').setAttribute('aria-busy', String(loading));
+    if (more) { more.hidden = !state.listMore; more.disabled = loading; }
   }
   function renderList() {
     var box = el('.wa-list');
@@ -456,7 +462,8 @@
     var top = box.querySelector('.wa-contact') ? box.scrollTop : state.listScroll || 0;
     if (!state.list.length) {
       var filtered = Object.values(state.filters).some(Boolean);
-      box.innerHTML = state.listError ? '' : '<div class="wa-empty"><h2>' + (filtered ? 'Nenhuma conversa encontrada' : 'Nenhuma conversa ainda') + '</h2><p>' + (filtered ? 'Tente outro nome, telefone ou ajuste os filtros.' : 'Comece pelo botão de WhatsApp no cadastro de um lead.') + '</p>' + (filtered ? button('clear-filters', 'Limpar filtros') : '') + '</div>';
+      var empty = state.listError ? '' : '<div class="wa-empty"><h2>' + (filtered ? 'Nenhuma conversa encontrada' : 'Nenhuma conversa ainda') + '</h2><p>' + (filtered ? 'Tente outro nome, telefone ou ajuste os filtros.' : 'Comece pelo botão de WhatsApp no cadastro de um lead.') + '</p>' + (filtered ? button('clear-filters', 'Limpar filtros') : '') + '</div>';
+      if (box.innerHTML !== empty) box.innerHTML = empty;
       return;
     }
     box.querySelectorAll('.wa-empty,.wa-loading').forEach(function (node) { node.remove(); });
@@ -663,7 +670,7 @@
     if (!cid || !viewport) return;
     var edge = direction === 'antes' ? state.items[state.items.length - 1] : state.items[0];
     var cursor = direction && edge ? { data: edge.data, id: edge.id } : null;
-    state.locating = true; state.timelineBusy = true; state.timelineError = '';
+    state.locating = true; state.timelineBusy = true; state.timelineQuiet = false; state.timelineError = '';
     state.windowRetry = { id: mid, direction: direction };
     historyFeedback(direction === 'antes');
     try {
@@ -808,20 +815,21 @@
     box.querySelector('.wa-attachment-status').innerHTML = a.status === 'preparing' ? busy(a.type === 'ptt' ? 'Preparando áudio…' : 'Preparando imagem…') : a.status === 'uploading' ? busy('Carregando anexo…') : a.status === 'error' ? '<span class="wa-inline-error">' + esc(a.error) + '</span>' : '<span>Pronto para enviar · arquivo temporário</span>';
     stableHTML(box.querySelector('.wa-attachment-actions'), (a.status === 'error' ? button('retry-upload', 'Tentar novamente') : '') + button('remove-attachment', 'Remover', d.sending || d.attempt && d.attempt.status === 'unknown' ? 'disabled' : ''));
   }
-  async function loadTimeline(older) {
+  async function loadTimeline(older, quiet) {
     if (!state.selected || state.selecting) return;
     if (state.historyWindow) {
       if (older) return loadHistoryWindow(null, 'antes');
       return;
     }
-    if (state.timelineBusy && state.timelineConversation === state.selected.id) return;
+    if (state.timelineBusy && state.timelineConversation === state.selected.id && !(older && state.timelineQuiet)) return;
     var cid = state.selected.id,
       seq = sequence,
       token = ++timelineSequence,
       last = older && state.items[state.items.length - 1];
     state.timelineConversation = cid;
     state.timelineBusy = true;
-    state.timelineError = '';
+    state.timelineQuiet = !!quiet;
+    if (!quiet) state.timelineError = '';
     historyFeedback(older);
     try {
     var rows = await W.timeline(cid, last ? { data: last.data, id: last.id } : null);
@@ -838,6 +846,7 @@
           return x.id === y.id && x.tipo === y.tipo;
         }) && rows.length && new Date(x.data) < new Date(rows[rows.length - 1].data);
       }));
+    state.timelineError = '';
     if (older || old.length <= 60) state.timelineMore = rows.length === 60;
     renderTimeline(older, state.timelineMore);
     readVisible();
@@ -854,10 +863,10 @@
     }
   }
   function historyFeedback(older) {
-    var box = el('.wa-history-feedback'), timeline = el('.wa-timeline'), more = el('[data-wa="older"]');
-    if (box) box.innerHTML = state.timelineError ? '<span class="wa-inline-error">' + esc(state.timelineError) + '</span>' + button('retry-history', 'Tentar novamente') : state.locating ? busy('Localizando mensagens…') : state.timelineBusy && !state.items.length ? busy('Carregando histórico…') : '';
-    if (timeline) timeline.setAttribute('aria-busy', String(state.timelineBusy));
-    if (more) { more.disabled = state.timelineBusy; more.textContent = state.timelineBusy && older ? 'Carregando mensagens…' : 'Carregar histórico anterior'; }
+    var box = el('.wa-history-feedback'), timeline = el('.wa-timeline'), more = el('[data-wa="older"]'), loading = state.timelineBusy && !state.timelineQuiet;
+    stableHTML(box, state.timelineError ? '<span class="wa-inline-error">' + esc(state.timelineError) + '</span>' + button('retry-history', 'Tentar novamente') : state.locating ? busy('Localizando mensagens…') : loading && !state.items.length ? busy('Carregando histórico…') : '');
+    if (timeline) timeline.setAttribute('aria-busy', String(loading));
+    if (more) { more.disabled = loading; more.textContent = loading && older ? 'Carregando mensagens…' : 'Carregar histórico anterior'; }
   }
   function timelineScroll() {
     var viewport = el('.wa-timeline');
@@ -1035,17 +1044,20 @@
     if (code === 'RESPOSTA_INVALIDA') return 'A mensagem original está indisponível. Cancele a citação ou escolha outra mensagem para responder.';
     return ({ ANEXO_EXPIRADO: 'O anexo expirou. Selecione o arquivo novamente.', MIDIA_EXPIRADA: 'O anexo expirou. Selecione o arquivo novamente.', ANEXO_AUSENTE: 'O arquivo não está disponível. Anexe novamente.', ENVIOS_PAUSADOS: 'Os envios estão pausados nesta conexão.', CONTATO_BLOQUEADO: 'Os envios estão bloqueados para este contato.', TELEFONE_ALTERADO: 'Revise o telefone e o vínculo deste contato.', DESTINATARIO_BLOQUEADO: 'Este número não está liberado para testes.', TRANSMISSAO_INCERTA: 'Aguardando confirmação do WhatsApp. Não repita o envio.' })[code] || 'Não foi possível concluir o envio. Revise a conexão e tente novamente.';
   }
-  async function loadScheduled() {
+  async function loadScheduled(quiet) {
     var c = state.selected;
     if (!c) return;
     var seq = sequence;
-    state.scheduledBusy = true;
-    state.scheduledError = '';
-    renderContext();
+    if (!quiet) {
+      state.scheduledBusy = true;
+      state.scheduledError = '';
+      renderContext();
+    }
     try {
       var rows = await W.agendadas(c.id);
       if (seq !== sequence || !state.root) return;
       state.scheduled = rows;
+      state.scheduledError = '';
     } catch (e) {
       if (seq !== sequence || !state.root) return;
       state.scheduledError = e.message;
@@ -1105,11 +1117,12 @@
       }).join('') || (!state.scheduledBusy && !state.scheduledError ? '<p class="wa-muted">Nenhuma mensagem pendente.</p>' : '')) + '</section>';
     stableHTML(box, html);
   }
-  async function refresh() {
+  // `manual` é o botão Atualizar; todo o resto roda em silêncio.
+  async function refresh(manual) {
     if (!state.root || !state.connection || state.loading || state.authExpired) return;
     state.loading = true;
     var generation = mountSequence;
-    var refreshButton = el('[data-wa="refresh"]');
+    var refreshButton = manual === true ? el('[data-wa="refresh"]') : null;
     if (refreshButton) { refreshButton.disabled = true; refreshButton.setAttribute('aria-busy', 'true'); }
     try {
       var info = await W.acao('estado');
@@ -1119,7 +1132,7 @@
       state.connection = info.conexoes.find(function (c) { return c.id === state.connection.id; }) || state.connection;
       state.connectionError = '';
       renderConnection();
-      await loadList();
+      await loadList(false, manual !== true);
       if (generation !== mountSequence || !state.root) return;
       if (state.selected && !state.selecting) {
         var cid = state.selected.id, seq = sequence;
@@ -1145,8 +1158,8 @@
           if (e.status === 401 || e.code === 'SEM_SESSAO') error(e);
         }
         renderComposer();
-        await loadTimeline(false);
-        await loadScheduled();
+        await loadTimeline(false, manual !== true);
+        await loadScheduled(manual !== true);
       }
       if (el('.wa-sync')) el('.wa-sync').textContent = state.listError || state.timelineError || state.scheduledError ? 'Atualização parcial · tente novamente' : state.realtime ? 'Atualizado em tempo real' : 'Atualização periódica ativa';
     } catch (e) {
@@ -1280,7 +1293,7 @@
         state.listPages = 1; restoreFilters(); return await loadList();
       }
       if (a === 'select') return await select(target.dataset.id);
-      if (a === 'refresh') return state.connection && state.ready ? await refresh() : await mount(state.root);
+      if (a === 'refresh') return state.connection && state.ready ? await refresh(true) : await mount(state.root);
       if (a === 'more-list') return await loadList(true);
       if (a === 'retry-list') return await loadList();
       if (a === 'retry-history') return state.windowRetry?.latest ? await returnToLatest() : state.windowRetry ? await loadHistoryWindow(state.windowRetry.id, state.windowRetry.direction) : await loadTimeline(state.timelineRetryOlder);
