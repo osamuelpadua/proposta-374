@@ -30,6 +30,19 @@
     var preferido = temaValido(tema) ? tema : 'sistema';
     if (temaEscuro(preferido)) document.documentElement.setAttribute('data-tema', 'escuro');
     else document.documentElement.removeAttribute('data-tema');
+    marcarTema(preferido);
+  }
+
+  /* O tema muda por três caminhos: atalho do menu, Configurações e o
+     próprio computador. Os dois controles são acertados aqui. */
+  function marcarTema(preferido) {
+    var atalho = $('#btnTema');
+    if (atalho) atalho.setAttribute('aria-checked', temaEscuro(preferido) ? 'true' : 'false');
+    $$('.cfg-tema').forEach(function (botao) {
+      var ativo = botao.dataset.temaOpcao === preferido;
+      botao.classList.toggle('ativo', ativo);
+      botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
   }
 
   function salvarTema(tema) {
@@ -244,6 +257,14 @@
         '</a>';
       }).join('') + '</nav>' +
       '<div class="side-rodape">' +
+        '<button type="button" class="nav-item nav-tema" id="btnTema" role="switch" ' +
+          'aria-checked="' + (temaEscuro(app.tema) ? 'true' : 'false') + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M20.5 14.6A8.2 8.2 0 019.4 3.5 8.5 8.5 0 1020.5 14.6z"/></svg>' +
+          '<span>Modo escuro</span>' +
+          '<i class="nav-chave" aria-hidden="true"></i>' +
+        '</button>' +
         '<a class="nav-item nav-config" href="#config" data-nav="config">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -832,6 +853,10 @@
 
     els.side.addEventListener('click', function (e) {
       if (e.target.closest('#btnSair')) return sair();
+      if (e.target.closest('#btnTema')) {
+        salvarTema(temaEscuro(app.tema) ? 'claro' : 'escuro');
+        return;
+      }
       if (e.target.closest('[data-nav]')) document.body.classList.remove('menu-aberto');
     });
 
@@ -1026,11 +1051,6 @@
 
       case 'tema':
         salvarTema(elemento.dataset.temaOpcao);
-        $$('.cfg-tema').forEach(function (botao) {
-          var ativo = botao.dataset.temaOpcao === app.tema;
-          botao.classList.toggle('ativo', ativo);
-          botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-        });
         UI.toast('Tema aplicado neste navegador', 'ok');
         return;
 
